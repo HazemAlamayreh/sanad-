@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Saif – Printable Weekly Study Plan</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<style>
+:root{--ink:#1e2b47;--muted:#6c7890;--line:#dce4ef;--blue:#315ecb;--pale:#f3f6fc;--green:#18865c;--gold:#a66b12}
+*{box-sizing:border-box}
+body{margin:0;background:#f2f5fa;color:var(--ink);font-family:Arial,Tahoma,"Noto Sans Arabic",sans-serif}
+.header{max-width:1160px;margin:22px auto 10px;padding:0 16px}
+.header h1{margin:0 0 5px;font-size:25px}
+.header p{margin:0;color:var(--muted);font-size:14px}
+.toolbar{max-width:1160px;margin:14px auto 16px;padding:0 16px;display:flex;gap:8px;flex-wrap:wrap}
+button{border:0;border-radius:10px;padding:10px 13px;background:var(--blue);color:#fff;font-weight:700;font-size:13px;cursor:pointer}
+button.secondary{background:#e7edf7;color:#2b426d}
+#status{max-width:1160px;margin:0 auto 12px;padding:0 16px;color:var(--muted);font-size:13px}
+#plans{max-width:1160px;margin:0 auto 24px;padding:0 16px}
+.week-page{background:#fff;border:1px solid var(--line);border-radius:15px;padding:17px;margin:0 0 18px;box-shadow:0 4px 16px #1d31500d;break-inside:avoid}
+.week-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;border-bottom:2px solid var(--blue);padding-bottom:10px;margin-bottom:10px}
+.week-head h2{margin:0 0 4px;font-size:21px}
+.week-head p{margin:0;color:var(--muted);font-size:12px}
+.stats{display:flex;justify-content:flex-end;gap:7px;flex-wrap:wrap}
+.stat{font-size:11px;white-space:nowrap;padding:6px 8px;background:var(--pale);border:1px solid var(--line);border-radius:9px}
+table{width:100%;border-collapse:collapse;table-layout:fixed}
+th{background:#edf2fb;color:#33486f;font-size:11px;text-align:left;padding:7px;border:1px solid var(--line)}
+td{vertical-align:top;border:1px solid var(--line);padding:6px}
+th:nth-child(1){width:12%}th:nth-child(2){width:65%}th:nth-child(3){width:9%}th:nth-child(4){width:14%}
+.date-cell{display:flex;flex-direction:column;gap:3px}
+.date-cell strong{font-size:12px}
+.date-cell span{font-size:10px;color:var(--muted)}
+.day-total{font-size:11px;font-weight:800;color:#345cae;text-align:center;white-space:nowrap}
+.task{display:grid;grid-template-columns:14px minmax(0,1fr) 28px;gap:5px;align-items:start;padding:4px 0;border-bottom:1px dashed #e5eaf2}
+.task:last-child{border-bottom:0}
+.tick{width:11px;height:11px;border:1.2px solid #71809a;border-radius:2px;margin-top:2px;text-align:center;font-size:9px;line-height:9px;color:#fff}
+.task.done .tick{background:var(--green);border-color:var(--green)}
+.task.done .task-title{text-decoration:line-through;color:#8490a2}
+.task-content{min-width:0}
+.task-title{font-size:10.5px;font-weight:750;line-height:1.25;overflow-wrap:anywhere}
+.subject{font-size:9px;color:#2d58b0;font-weight:850;margin-right:4px}
+.phase{font-size:8px;color:#697790;font-weight:600;margin-left:4px}
+.task-detail{font-size:9px;color:#66738a;line-height:1.24;margin-top:2px;overflow-wrap:anywhere}
+.task-min{font-size:9px;color:#66738a;text-align:right;white-space:nowrap}
+.event{background:#fff8e9;border:1px solid #f0dfb9;border-radius:6px;padding:5px 6px;font-size:9px;line-height:1.25;color:#765112;overflow-wrap:anywhere}
+.event b{display:block;font-size:8px;text-transform:uppercase;letter-spacing:.3px;margin-bottom:2px;color:var(--gold)}
+.empty{font-size:10px;color:#8691a3;font-style:italic;padding:7px 1px}
+.footer{margin-top:7px;padding-top:6px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:8px;color:#8a95a6;font-size:9px}
+.error{padding:13px;background:#fff3f2;border:1px solid #efc4c0;color:#883a34;border-radius:10px}
+#pdfRoot{position:fixed;left:-30000px;top:0;width:280mm;background:white}
+#pdfRoot .week-page{width:280mm;height:195mm;margin:0 0 0 0;padding:7mm;border:0;border-radius:0;box-shadow:none;overflow:hidden;break-after:page}
+#pdfRoot .week-page:last-child{break-after:auto}
+@media(max-width:720px){.week-head{flex-direction:column}.stats{justify-content:flex-start}table{min-width:760px}.week-page{overflow-x:auto}}
+@page{size:A4 landscape;margin:6mm}
+@media print{
+ body{background:#fff}
+ .header,.toolbar,#status{display:none!important}
+ #plans{max-width:none;margin:0;padding:0}
+ .week-page{width:100%;margin:0;padding:0;border:0;border-radius:0;box-shadow:none;break-after:page;page-break-after:always}
+ .week-page:last-child{break-after:auto;page-break-after:auto}
+ body[data-print="week1"] .week-page:not(#week1),
+ body[data-print="week2"] .week-page:not(#week2),
+ body[data-print="week3"] .week-page:not(#week3),
+ body[data-print="week4"] .week-page:not(#week4){display:none!important}
+ .week-head{padding-bottom:5px;margin-bottom:6px}
+ .week-head h2{font-size:16px}.week-head p{font-size:9px}
+ .stat{font-size:8px;padding:4px 6px}
+ th{font-size:8px;padding:4px}td{padding:4px}
+ .date-cell strong{font-size:9px}.date-cell span{font-size:7px}
+ .task{grid-template-columns:10px minmax(0,1fr) 22px;gap:3px;padding:2.2px 0}
+ .tick{width:8px;height:8px;font-size:7px;line-height:7px}
+ .task-title{font-size:7.5px;line-height:1.15}.subject{font-size:6.8px}.phase{font-size:6px}
+ .task-detail{font-size:6.6px;line-height:1.14;margin-top:1px}
+ .task-min{font-size:6.6px}.day-total{font-size:8px}
+ .event{font-size:7px;padding:3px 4px}.event b{font-size:6px}
+ .empty{font-size:8px}.footer{font-size:7px;margin-top:4px;padding-top:4px}
+}
+</style>
+</head>
+<body>
+<header class="header">
+ <h1>Saif | Printable Weekly Study Plan</h1>
+ <p>Daily tasks by subject • study time • school exams • completion checkboxes</p>
+</header>
+<div class="toolbar">
+ <button onclick="downloadPDF()">Download all weeks as PDF</button>
+ <button class="secondary" onclick="printAll()">Print all weeks</button>
+ <button class="secondary" onclick="downloadPDF('week1')">Download Week 1 PDF</button>
+ <button class="secondary" onclick="downloadPDF('week2')">Download Week 2 PDF</button>
+ <button class="secondary" onclick="downloadPDF('week3')">Download Week 3 PDF</button>
+ <button class="secondary" onclick="downloadPDF('week4')">Download Week 4 PDF</button>
+ <button class="secondary" onclick="printWeek('week1')">Print Week 1</button>
+ <button class="secondary" onclick="printWeek('week2')">Print Week 2</button>
+ <button class="secondary" onclick="printWeek('week3')">Print Week 3</button>
+ <button class="secondary" onclick="printWeek('week4')">Print Week 4</button>
+ <button class="secondary" onclick="location.href='./saif.html'">Back to Saif Dashboard</button>
+</div>
+<div id="status">Loading the current Saif task plan…</div>
+<main id="plans"></main>
+<div id="pdfRoot" aria-hidden="true"></div>
+<script>
+const ranges=[
+ {id:"week1",name:"Week 1",label:"November 27 – December 3",start:"2026-11-27",end:"2026-12-03"},
+ {id:"week2",name:"Week 2",label:"December 4 – December 10",start:"2026-12-04",end:"2026-12-10"},
+ {id:"week3",name:"Week 3",label:"December 11 – December 17",start:"2026-12-11",end:"2026-12-17"},
+ {id:"week4",name:"Week 4",label:"December 18 – December 22",start:"2026-12-18",end:"2026-12-22"}
+];
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const dateText=d=>new Date(d+"T12:00:00").toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"short"});
+const shortText=(s,n=112)=>{const x=String(s||"").replace(/\s+/g," ").trim();return x.length>n?x.slice(0,n-1)+"…":x};
+const duration=m=>{m=Number(m)||0;const h=Math.floor(m/60),r=m%60;return h?(r?h+"h "+r+"m":h+"h"):r+"m"};
+function daysIn(range){let arr=[],d=range.start;while(d<=range.end){arr.push(d);const x=new Date(d+"T12:00:00");x.setDate(x.getDate()+1);d=x.toISOString().slice(0,10)}return arr}
+function makeWeek(range,tasks,events){
+ const dayRows=daysIn(range).map(date=>{
+  const list=tasks.filter(t=>t.date===date);
+  const total=list.reduce((n,t)=>n+(Number(t.minutes)||0),0);
+  const event=events[date]||"";
+  const taskHtml=list.length?list.map(t=>{
+   const done=!!t.done;
+   const detail=shortText(t.detail,105);
+   return '<div class="task '+(done?'done':'')+'"><span class="tick">'+(done?'✓':'')+'</span><div class="task-content"><div class="task-title"><span class="subject">'+esc(t.subject)+'</span>'+esc(t.title)+'<span class="phase">'+(t.phase==="revision"?"REVISION":"STUDY")+'</span></div>'+(detail?'<div class="task-detail">'+esc(detail)+'</div>':'')+'</div><span class="task-min">'+(Number(t.minutes)||0)+'m</span></div>';
+  }).join(""):'<div class="empty">No study tasks scheduled.</div>';
+  const eventHtml=event?'<div class="event"><b>School assessment / exam</b>'+esc(event)+'</div>':'<span class="empty">—</span>';
+  return '<tr><td><div class="date-cell"><strong>'+esc(dateText(date))+'</strong><span>'+esc(date)+'</span></div></td><td>'+taskHtml+'</td><td class="day-total">'+(list.length?duration(total):"—")+'</td><td>'+eventHtml+'</td></tr>';
+ }).join("");
+ const list=tasks.filter(t=>t.date>=range.start&&t.date<=range.end);
+ const minutes=list.reduce((n,t)=>n+(Number(t.minutes)||0),0);
+ const done=list.filter(t=>t.done).length;
+ return '<section class="week-page" id="'+range.id+'"><div class="week-head"><div><h2>Saif | '+range.name+'</h2><p>'+range.label+' · Daily task checklist</p></div><div class="stats"><span class="stat"><b>'+list.length+'</b> tasks</span><span class="stat"><b>'+done+'/'+list.length+'</b> completed</span><span class="stat"><b>'+duration(minutes)+'</b> planned study</span></div></div><table><thead><tr><th>Day / Date</th><th>What Saif needs to study</th><th>Daily time</th><th>School exam / assessment</th></tr></thead><tbody>'+dayRows+'</tbody></table><div class="footer"><span>Tick each task when completed. Times are the planned study durations.</span><span>Saif · Grade 6 · Weekly Study Plan</span></div></section>';
+}
+function render(tasks,events){
+ document.getElementById("plans").innerHTML=ranges.map(r=>makeWeek(r,tasks,events)).join("");
+ document.getElementById("status").textContent="Loaded "+tasks.length+" tasks from Saif's current dashboard. Each week is formatted as a separate printable table.";
+}
+async function load(){
+ try{
+  const response=await fetch("./saif.html",{cache:"no-store"});
+  if(!response.ok)throw new Error("Could not load Saif's current dashboard.");
+  const source=await response.text();
+  const start=source.indexOf("const taskSeed=");
+  const end=source.indexOf("];\nconst events",start);
+  if(start<0||end<0)throw new Error("Could not locate the task list in saif.html.");
+  let tasks=JSON.parse(source.slice(start+"const taskSeed=".length,end+1));
+  let events={};
+  const es=source.indexOf("const events={",end);
+  const ee=source.indexOf("\n};",es);
+  if(es>=0&&ee>es){
+   const block=source.slice(es,ee+2);
+   for(const m of block.matchAll(/^\s*'([^']+)'\s*:\s*'([^']*)'\s*,?\s*$/gm))events[m[1]]=m[2];
+  }
+  try{
+   const saved=JSON.parse(localStorage.getItem("saifGrade6Dashboard_v4")||"null");
+   if(Array.isArray(saved)){
+    const map=new Map(saved.map(t=>[String(t.date)+"|"+String(t.subject)+"|"+String(t.title),t]));
+    tasks=tasks.map(t=>({...t,...(map.get(String(t.date)+"|"+String(t.subject)+"|"+String(t.title))||{})}));
+   }
+  }catch(e){}
+  render(tasks,events);
+ }catch(e){document.getElementById("status").innerHTML='<div class="error">'+esc(e.message)+'</div>'}
+}
+function printAll(){delete document.body.dataset.print;window.print()}
+function printWeek(id){document.body.dataset.print=id;window.print()}
+window.addEventListener("afterprint",()=>delete document.body.dataset.print);
+async function downloadPDF(onlyWeek=null){
+ if(typeof window.html2pdf!=="function"){alert("PDF download library is unavailable. Please use Print and choose Save as PDF.");return}
+ const source=onlyWeek?document.querySelector("#"+onlyWeek):document.getElementById("plans");
+ if(!source){alert("Could not find the selected week.");return}
+ const root=document.getElementById("pdfRoot");root.innerHTML="";
+ if(onlyWeek){root.appendChild(source.cloneNode(true))}else{document.querySelectorAll("#plans .week-page").forEach(x=>root.appendChild(x.cloneNode(true)))}
+ const name=onlyWeek?("Saif_"+onlyWeek+"_Study_Plan.pdf"):"Saif_Weekly_Study_Plan.pdf";
+ const options={margin:0,filename:name,image:{type:"jpeg",quality:0.98},html2canvas:{scale:1.8,useCORS:true,backgroundColor:"#ffffff",windowWidth:1120},jsPDF:{unit:"mm",format:"a4",orientation:"landscape"},pagebreak:{mode:["css","legacy"]}};
+ try{await window.html2pdf().set(options).from(root).save()}catch(e){alert("PDF could not be generated in this browser. Please use Print and choose Save as PDF.")}finally{root.innerHTML=""}
+}
+load();
+</script>
+</body>
+</html>
